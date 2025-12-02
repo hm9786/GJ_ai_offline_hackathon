@@ -1,0 +1,150 @@
+import React, { useState } from 'react';
+import MainPage from '@/pages/MainPage';
+import InfoInputPage from '@/pages/InfoInputPage';
+import ChatbotPage from '@/pages/ChatbotPage';
+import ReportPage from '@/pages/ReportPage';
+import GuidePage from '@/pages/GuidePage';
+import LoadingAnalysis from '@/components/LoadingAnalysis';
+import type { UserData, ChatMessage } from '@/types';
+
+const RegionalAgentService = () => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [userData, setUserData] = useState<UserData>({});
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
+
+
+  // 핸들러 함수들
+  const handleStartConsultation = () => {
+    setCurrentPage(2);
+  };
+
+  const handleStartChat = () => {
+    // InfoInputPage 기준의 검증: 필수 5항목
+    const isValid =
+      userData.age !== undefined &&
+      !!userData.gender &&
+      !!userData.employmentStatus &&
+      !!userData.maritalStatus &&
+      userData.hasChildren !== undefined;
+
+    if (!isValid) return;
+
+    const introParts: string[] = [];
+    if (userData.age !== undefined) introParts.push(`${userData.age}세`);
+    if (userData.gender) introParts.push(userData.gender);
+    if (userData.employmentStatus) introParts.push(userData.employmentStatus);
+    if (userData.maritalStatus) introParts.push(userData.maritalStatus);
+    if (userData.hasChildren !== undefined) introParts.push(userData.hasChildren ? '자녀 있음' : '자녀 없음');
+
+    setChatMessages([
+      {
+        role: 'agent',
+        content:
+          `안녕하세요! 입력하신 정보를 바탕으로 상담을 시작하겠습니다.\n` +
+          `프로필: ${introParts.join(', ')}\n` +
+          `궁금하신 지원제도나 거주 희망 지역이 있으시면 자유롭게 말씀해주세요.`
+      }
+    ]);
+
+    // 7: 로딩 화면 먼저 보여주기
+    setCurrentPage(7);
+  };
+
+  const handleAnalysisComplete = () => {
+    setCurrentPage(4);
+  };
+
+  const handleLoadingComplete = () => {
+    // 로딩 완료 후 스플릿 화면 (Report 70% + Chatbot 30%)으로 이동
+    setCurrentPage(6);
+  };
+
+  const handleSelectRegion = (regionName: string) => {
+    setSelectedRegion(regionName);
+    setCurrentPage(5);
+  };
+
+  const handleBackToChat = () => {
+    setCurrentPage(3);
+  };
+
+  const handleBackToHome = () => {
+    setCurrentPage(1);
+  };
+
+  const handleBackToMain = () => {
+    setCurrentPage(1);
+  };
+
+  const handleBackToInfoInput = () => {
+    setCurrentPage(2);
+  };
+
+
+
+  // 페이지 라우팅
+  return (
+    <div className="font-sans">
+      {currentPage === 1 && (
+        <MainPage onStartConsultation={handleStartConsultation} />
+      )}
+      {currentPage === 2 && (
+        <InfoInputPage 
+          userData={userData}
+          setUserData={setUserData}
+          onStartChat={handleStartChat}
+          onBackToMain={handleBackToMain}
+        />
+      )}
+      {currentPage === 3 && (
+        <ChatbotPage 
+          chatMessages={chatMessages}
+          setChatMessages={setChatMessages}
+          onAnalysisComplete={handleAnalysisComplete}
+        />
+      )}
+      {currentPage === 4 && (
+        <ReportPage 
+          onSelectRegion={handleSelectRegion}
+          onBackToChat={handleBackToChat}
+        />
+      )}
+      {currentPage === 7 && (
+        <LoadingAnalysis 
+          onComplete={handleLoadingComplete}
+          duration={8000}
+        />
+      )}
+      {currentPage === 6 && (
+        <div className="h-screen flex">
+          {/* 왼쪽 70%: 하드코딩 ReportPage */}
+          <div className="w-[70%] overflow-y-auto">
+            <ReportPage 
+              onSelectRegion={handleSelectRegion}
+              onBackToChat={() => {}}
+            />
+          </div>
+          {/* 오른쪽 30%: 챗봇만 표시 */}
+          <div className="w-[30%] border-l">
+            <ChatbotPage
+              chatMessages={chatMessages}
+              setChatMessages={setChatMessages}
+              onAnalysisComplete={() => {}}
+            />
+          </div>
+        </div>
+      )}
+      {currentPage === 5 && selectedRegion && (
+        <GuidePage 
+          selectedRegion={selectedRegion}
+          onBackToHome={handleBackToHome}
+        />
+      )}
+    </div>
+  );
+};
+
+
+
+export default RegionalAgentService;
