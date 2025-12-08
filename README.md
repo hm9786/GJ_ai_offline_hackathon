@@ -4,7 +4,7 @@ FastAPI + LangGraph + RAG를 활용한 실시간 스트리밍 AI 챗봇 시스�
 
 시연 영상입니다!
 
-[https://youtu.be/zpquTZwbmNA?si=eRBJmpeCr9pcLo-a](https://img.youtube.com/vi/zpquTZwbmNA/0.jpg)
+[![댓글테스트! - 인공지능 사관학교 AI_프론티어](http://img.youtube.com/vi/zpquTZwbmNA/0.jpg)](https://www.youtube.com/watch?v=zpquTZwbmNA)
 
 <div align="center">
 
