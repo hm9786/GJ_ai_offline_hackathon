@@ -2,7 +2,7 @@
 
 FastAPI + LangGraph + RAG를 활용한 실시간 스트리밍 AI 챗봇 시스템
 
-시연 영상입니다!
+시연 영상입니다!(클릭하시면 영상 재생가능합니다)
 
 [![댓글테스트! - 인공지능 사관학교 AI_프론티어](http://img.youtube.com/vi/zpquTZwbmNA/maxresdefault.jpg)](https://www.youtube.com/watch?v=zpquTZwbmNA)
 
