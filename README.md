@@ -7,6 +7,10 @@ FastAPI + LangGraph + RAG를 활용한 실시간 스트리밍 AI 챗봇 시스�
 [![댓글테스트! - 인공지능 사관학교 AI_프론티어](http://img.youtube.com/vi/zpquTZwbmNA/maxresdefault.jpg)](https://www.youtube.com/watch?v=zpquTZwbmNA)
 
 
+
+Uploading offlinehackaton-frontend - Chrome 2025-10-31 07-36-27.mp4…
+
+
 <div align="center">
 
 ![React](https://img.shields.io/badge/React-19.1-61DAFB?logo=react)
