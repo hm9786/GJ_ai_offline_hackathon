@@ -3,7 +3,8 @@
 FastAPI + LangGraph + RAG를 활용한 실시간 스트리밍 AI 챗봇 시스템
 
 시연 영상입니다!
-https://youtu.be/zpquTZwbmNA?si=eRBJmpeCr9pcLo-a
+
+[https://youtu.be/zpquTZwbmNA?si=eRBJmpeCr9pcLo-a](https://img.youtube.com/vi/zpquTZwbmNA/0.jpg)
 
 <div align="center">
 
@@ -374,50 +375,18 @@ self.tools = [
 ### 3. LLM 모델 변경
 
 `backend/agent.py`:
-```python
-self.llm = ChatOpenAI(
-    model="gpt-4o-mini",  # ← 변경
-    temperature=0.7,
-)
+```
+    model="gpt-4o-mini",  # ← 사용
 ```
 
 ---
 
-## 📚 참고 자료
-
-- [FastAPI 공식 문서](https://fastapi.tiangolo.com/)
-- [LangChain 공식 문서](https://python.langchain.com/)
-- [LangGraph 공식 문서](https://langchain-ai.github.io/langgraph/)
-- [OpenAI API 문서](https://platform.openai.com/docs/)
-- [React 공식 문서](https://react.dev/)
-
----
-
-## 📝 라이선스
-
-MIT License
-
----
-
-## 🤝 기여
-
-이슈 및 PR을 환영합니다!
-
----
-
-## 📞 문제가 있나요?
-
-1. [Issues](../../issues)에 문제를 등록해주세요
-2. [SETUP_GUIDE.md](SETUP_GUIDE.md)의 문제 해결 섹션 참조
-3. [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md)에서 아키텍처 확인
 
 ---
 
 <div align="center">
 
-**즐거운 개발 되세요!** 🚀
-
-Made with ❤️ using FastAPI, LangGraph, and React
+Using FastAPI, LangGraph, and React
 
 </div>
 
