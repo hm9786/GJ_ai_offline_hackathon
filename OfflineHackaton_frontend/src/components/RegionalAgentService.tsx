@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import MainPage from '@/pages/MainPage';
 import InfoInputPage from '@/pages/InfoInputPage';
 import ChatbotPage from '@/pages/ChatbotPage';
@@ -77,11 +77,6 @@ const RegionalAgentService = () => {
     setCurrentPage(1);
   };
 
-  const handleBackToInfoInput = () => {
-    setCurrentPage(2);
-  };
-
-
 
   // 페이지 라우팅
   return (
@@ -98,11 +93,14 @@ const RegionalAgentService = () => {
         />
       )}
       {currentPage === 3 && (
-        <ChatbotPage 
-          chatMessages={chatMessages}
-          setChatMessages={setChatMessages}
-          onAnalysisComplete={handleAnalysisComplete}
-        />
+        <div className="h-screen">
+          <ChatbotPage
+            chatMessages={chatMessages}
+            setChatMessages={setChatMessages}
+            onAnalysisComplete={handleAnalysisComplete}
+            userData={userData}
+          />
+        </div>
       )}
       {currentPage === 4 && (
         <ReportPage 
@@ -117,20 +115,22 @@ const RegionalAgentService = () => {
         />
       )}
       {currentPage === 6 && (
-        <div className="h-screen flex">
-          {/* 왼쪽 70%: 하드코딩 ReportPage */}
-          <div className="w-[70%] overflow-y-auto">
-            <ReportPage 
+        // 모바일: 세로 스택 / lg 이상: 리포트 70% + 챗봇 30% 분할
+        <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row">
+          {/* 리포트 컬럼 — 독립 스크롤 */}
+          <div className="w-full lg:w-[70%] h-[60vh] lg:h-auto overflow-y-auto">
+            <ReportPage
               onSelectRegion={handleSelectRegion}
               onBackToChat={() => {}}
             />
           </div>
-          {/* 오른쪽 30%: 챗봇만 표시 */}
-          <div className="w-[30%] border-l">
+          {/* 챗봇 컬럼 — 독립 스크롤 */}
+          <div className="w-full lg:w-[30%] flex-1 lg:flex-none min-h-0 border-t lg:border-t-0 lg:border-l border-neutral-200 overflow-hidden">
             <ChatbotPage
               chatMessages={chatMessages}
               setChatMessages={setChatMessages}
               onAnalysisComplete={() => {}}
+              userData={userData}
             />
           </div>
         </div>

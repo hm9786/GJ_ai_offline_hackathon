@@ -90,36 +90,36 @@ const VerticalRegionCard: React.FC<VerticalRegionCardProps> = ({
           </div>
           <div>
             <h3 className={`${classes.title} font-bold text-gray-900 mb-1`}>{region.name}</h3>
-            <p className={`text-indigo-600 font-semibold ${classes.score}`}>매칭 점수: {region.score}점</p>
+            <p className={`text-primary-600 font-semibold ${classes.score}`}>매칭 점수: {region.score}점</p>
           </div>
         </div>
-        <MapPin className={`${classes.mapIcon} text-indigo-600 flex-shrink-0`} />
+        <MapPin className={`${classes.mapIcon} text-primary-600 flex-shrink-0`} />
       </div>
 
       {/* 통계 정보 - 2x2 그리드 */}
       <div className={`${classes.stats} mb-4`}>
-        <div className={`text-center ${classes.statBox} bg-indigo-50 rounded-lg`}>
+        <div className={`text-center ${classes.statBox} bg-primary-50 rounded-lg`}>
           <p className={`${classes.statLabel} text-gray-600 mb-1`}>주거비</p>
-          <p className={`${classes.statValue} font-bold text-indigo-600`}>{region.housing}억</p>
+          <p className={`${classes.statValue} font-bold text-primary-600`}>{region.housing}억</p>
         </div>
-        <div className={`text-center ${classes.statBox} bg-indigo-50 rounded-lg`}>
+        <div className={`text-center ${classes.statBox} bg-primary-50 rounded-lg`}>
           <p className={`${classes.statLabel} text-gray-600 mb-1`}>일자리</p>
-          <p className={`${classes.statValue} font-bold text-indigo-600`}>{region.job}점</p>
+          <p className={`${classes.statValue} font-bold text-primary-600`}>{region.job}점</p>
         </div>
-        <div className={`text-center ${classes.statBox} bg-indigo-50 rounded-lg`}>
+        <div className={`text-center ${classes.statBox} bg-primary-50 rounded-lg`}>
           <p className={`${classes.statLabel} text-gray-600 mb-1`}>교육환경</p>
-          <p className={`${classes.statValue} font-bold text-indigo-600`}>{region.education}점</p>
+          <p className={`${classes.statValue} font-bold text-primary-600`}>{region.education}점</p>
         </div>
-        <div className={`text-center ${classes.statBox} bg-indigo-50 rounded-lg`}>
+        <div className={`text-center ${classes.statBox} bg-primary-50 rounded-lg`}>
           <p className={`${classes.statLabel} text-gray-600 mb-1`}>문화생활</p>
-          <p className={`${classes.statValue} font-bold text-indigo-600`}>{region.culture}점</p>
+          <p className={`${classes.statValue} font-bold text-primary-600`}>{region.culture}점</p>
         </div>
       </div>
 
       {/* 주요 혜택 */}
       <div className="mb-4">
         <h4 className={`font-semibold text-gray-900 mb-2 flex items-center gap-2 ${classes.benefitTitle}`}>
-          <Sparkles className={`${classes.benefitIcon} text-indigo-600`} />
+          <Sparkles className={`${classes.benefitIcon} text-primary-600`} />
           주요 혜택
         </h4>
         <div className="space-y-1">
@@ -137,12 +137,12 @@ const VerticalRegionCard: React.FC<VerticalRegionCardProps> = ({
         <div className="flex flex-col gap-2">
           <button
             onClick={() => onSelect(region.name)}
-            className="w-full bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-700 transition-all flex items-center justify-center gap-2"
+            className="w-full bg-primary-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-primary-700 transition-all flex items-center justify-center gap-2"
           >
             <CheckCircle className="w-4 h-4" />
             최종 결정
           </button>
-          <button className="w-full px-4 py-2 border-2 border-indigo-600 text-indigo-600 rounded-lg font-semibold hover:bg-indigo-50 transition-all">
+          <button className="w-full px-4 py-2 border-2 border-primary-600 text-primary-600 rounded-lg font-semibold hover:bg-primary-50 transition-all">
             상세보기
           </button>
         </div>

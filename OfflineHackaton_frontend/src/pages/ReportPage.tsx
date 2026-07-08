@@ -1,7 +1,9 @@
 import React from 'react';
 import { BarChart3, RefreshCw, MapPin, Users, Calendar, Award, Target, Home, Lightbulb, ClipboardList, AlertCircle } from 'lucide-react';
-import type { Region } from '@/types';
 import VerticalRegionCard from '@/components/VerticalRegionCard';
+// 지역/메타/사유 데이터는 단일 출처(sampleReport)에서 가져옵니다.
+// TODO: 정적 데이터를 백엔드 GET /api/analyze 응답으로 교체
+import { sampleRegions, reportMeta, aiReason } from '@/data/sampleReport';
 // 차트는 실제 데이터 연동 전까지 플레이스홀더로 대체합니다
 
 interface ReportPageProps {
@@ -10,34 +12,19 @@ interface ReportPageProps {
 }
 
 const ReportPage: React.FC<ReportPageProps> = ({ onSelectRegion, onBackToChat }) => {
-  // 하드코딩된 TOP3 지역 (김은정님 보고서 기준)
-  const regions: Region[] = [
-    { name: '여수시', rank: 1, score: 36.4, benefits: ['생활/금융 10개', '의료/복지 3개', '교육/주거 5개'], housing: 7.5, job: 7.5, education: 7.5, culture: 3.6 },
-    { name: '순천시', rank: 2, score: 29.7, benefits: ['생활/금융 7개', '의료/복지 2개', '교육/주거 5개'], housing: 7.5, job: 6.0, education: 7.5, culture: 2.4 },
-    { name: '광양시', rank: 3, score: 27.5, benefits: ['생활/금융 6개', '의료/복지 0개', '교육/주거 6개'], housing: 9.0, job: 5.0, education: 6.0, culture: 0.8 }
-  ];
-
-  const meta = {
-    title: '맞춤 전남 지역 이주 지원 보고서',
-    persona: '중년 부모 (자녀 2명)',
-    age: 47,
-    family: '배우자 + 자녀 2명 (초5 딸 11세, 고1 아들 16세)',
-    income: '약 220만원 (기준중위소득 130%)',
-    needs: ['자녀 교육비', '주거비', '생활비', '의료/복지 지원'],
-    date: new Date().toLocaleDateString('ko-KR')
-  };
-
-  const reason = '여수시는 가족 구성(자녀 2명)에 최적화된 생활/금융 10개, 의료/복지 3개, 교육/주거 5개 지원으로 자녀 교육비·주거비 부담 경감 효과가 가장 큽니다. 특히 다자녀 가정 보금자리, 학자금 지원, 무료 건강검진 등 실질 혜택이 풍부합니다.';
+  const regions = sampleRegions;
+  const meta = { ...reportMeta, date: new Date().toLocaleDateString('ko-KR') };
+  const reason = aiReason;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-indigo-50 p-4 md:p-8">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-primary-50 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
         {/* 리포트 헤더 */}
         <div className="bg-white rounded-2xl shadow-lg p-8 mb-8">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-indigo-100 rounded-full">
-                <BarChart3 className="w-8 h-8 text-indigo-600" />
+              <div className="p-3 bg-primary-100 rounded-full">
+                <BarChart3 className="w-8 h-8 text-primary-600" />
               </div>
               <div>
                 <h1 className="text-2xl md:text-3xl font-bold text-gray-900">{meta.title}</h1>
@@ -75,8 +62,8 @@ const ReportPage: React.FC<ReportPageProps> = ({ onSelectRegion, onBackToChat })
 
         {/* TOP3 추천 지역 */}
         <div className="text-center mb-4">
-          <div className="inline-block p-3 bg-indigo-100 rounded-full mb-3">
-            <MapPin className="w-8 h-8 text-indigo-600" />
+          <div className="inline-block p-3 bg-primary-100 rounded-full mb-3">
+            <MapPin className="w-8 h-8 text-primary-600" />
           </div>
           <h2 className="text-2xl font-bold text-gray-900 mb-1">추천 지역 TOP 3</h2>
           <p className="text-gray-600">1위. 여수시 | 2위. 순천시 | 3위. 광양시</p>
@@ -105,7 +92,7 @@ const ReportPage: React.FC<ReportPageProps> = ({ onSelectRegion, onBackToChat })
         {/* 평가 항목 표 */}
         <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
           <div className="flex items-center gap-2 mb-4">
-            <Target className="w-5 h-5 text-indigo-600" />
+            <Target className="w-5 h-5 text-primary-600" />
             <h3 className="text-xl font-bold text-gray-900">평가 항목 (6가지)</h3>
           </div>
           <div className="overflow-x-auto">
@@ -173,8 +160,8 @@ const ReportPage: React.FC<ReportPageProps> = ({ onSelectRegion, onBackToChat })
             </table>
           </div>
           {/* 차트 플레이스홀더 & 레전드 */}
-          <div className="mt-6 p-4 rounded-lg bg-indigo-50 border border-dashed border-indigo-200">
-            <p className="text-sm text-indigo-700 mb-2">[데이터 시각화 예정] 육각형 레이더 차트</p>
+          <div className="mt-6 p-4 rounded-lg bg-primary-50 border border-dashed border-primary-200">
+            <p className="text-sm text-primary-700 mb-2">[데이터 시각화 예정] 육각형 레이더 차트</p>
             <div className="flex items-center gap-4 text-sm">
               <span className="inline-flex items-center gap-2"><span className="inline-block w-3 h-3 rounded-full bg-red-500"></span> 전남 전역</span>
               <span className="inline-flex items-center gap-2"><span className="inline-block w-3 h-3 rounded-full bg-blue-500"></span> 여수시</span>
@@ -332,7 +319,7 @@ const ReportPage: React.FC<ReportPageProps> = ({ onSelectRegion, onBackToChat })
           </ul>
 
           <div className="mt-6 flex items-center gap-2">
-            <ClipboardList className="w-5 h-5 text-indigo-600" />
+            <ClipboardList className="w-5 h-5 text-primary-600" />
             <h4 className="font-semibold text-gray-900">✅ To-Do 체크리스트 (신청 순서)</h4>
           </div>
           <div className="overflow-x-auto mt-2">
@@ -405,7 +392,7 @@ const ReportPage: React.FC<ReportPageProps> = ({ onSelectRegion, onBackToChat })
         <div className="bg-white rounded-2xl shadow-lg p-6 text-center">
           <button
             onClick={onBackToChat}
-            className="inline-flex items-center gap-2 text-indigo-600 font-semibold hover:text-indigo-700 transition-all"
+            className="inline-flex items-center gap-2 text-primary-600 font-semibold hover:text-primary-700 transition-all"
           >
             <RefreshCw className="w-5 h-5" />
             추가 정보 입력하고 다시 분석받기

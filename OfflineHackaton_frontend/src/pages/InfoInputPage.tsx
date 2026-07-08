@@ -27,7 +27,7 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
   const isFormValid = userData.age && userData.gender && userData.employmentStatus && userData.maritalStatus && userData.hasChildren !== undefined;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-blue-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-primary-50 to-blue-50 flex items-center justify-center p-4">
       <div className="max-w-4xl w-full bg-white rounded-2xl shadow-2xl p-8 md:p-12 relative">
         {/* X 버튼 */}
         <button
@@ -39,8 +39,8 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
         </button>
 
         <div className="text-center mb-8">
-          <div className="inline-block p-3 bg-indigo-100 rounded-full mb-4">
-            <Users className="w-10 h-10 text-indigo-600" />
+          <div className="inline-block p-3 bg-primary-100 rounded-full mb-4">
+            <Users className="w-10 h-10 text-primary-600" />
           </div>
           <h2 className="text-3xl font-bold text-gray-900 mb-2">사용자 정보 수집</h2>
           <p className="text-gray-600">맞춤형 지역 추천을 위해 기본 정보를 알려주세요</p>
@@ -50,7 +50,7 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
           {/* 1. 나이 (NUMBER INPUT) */}
           <div className="space-y-4 pb-6 border-b border-dashed border-gray-200">
             <label className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-              <User className="w-5 h-5 text-indigo-600" />
+              <User className="w-5 h-5 text-primary-600" />
               1. 나이 <span className="text-red-500">*</span>
             </label>
             <div className="flex items-center gap-4">
@@ -61,7 +61,7 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
                 value={userData.age || ''}
                 onChange={(e) => setUserData({...userData, age: parseInt(e.target.value) || 0})}
                 placeholder="나이"
-                className="w-32 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-center text-lg font-semibold"
+                className="w-32 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-center text-lg font-semibold"
               />
               <span className="text-lg text-gray-600">세</span>
             </div>
@@ -70,7 +70,7 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
           {/* 2. 성별 (RADIO) */}
           <div className="space-y-4 pb-6 border-b border-dashed border-gray-200">
             <label className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-              <User className="w-5 h-5 text-indigo-600" />
+              <User className="w-5 h-5 text-primary-600" />
               2. 성별 <span className="text-red-500">*</span>
             </label>
             <div className="flex gap-8">
@@ -82,7 +82,7 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
                     value={gender}
                     checked={userData.gender === gender}
                     onChange={(e) => setUserData({...userData, gender: e.target.value})}
-                    className="w-4 h-4 text-indigo-600 focus:ring-indigo-500"
+                    className="w-4 h-4 text-primary-600 focus:ring-primary-500"
                   />
                   <span className="text-sm text-gray-700">{gender}</span>
                 </label>
@@ -93,7 +93,7 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
           {/* 3. 고용상태 (RADIO) */}
           <div className="space-y-4 pb-6 border-b border-dashed border-gray-200">
             <label className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-              <Briefcase className="w-5 h-5 text-indigo-600" />
+              <Briefcase className="w-5 h-5 text-primary-600" />
               3. 고용상태 <span className="text-red-500">*</span>
             </label>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -105,7 +105,7 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
                     value={status}
                     checked={userData.employmentStatus === status}
                     onChange={(e) => setUserData({...userData, employmentStatus: e.target.value})}
-                    className="w-4 h-4 text-indigo-600 focus:ring-indigo-500"
+                    className="w-4 h-4 text-primary-600 focus:ring-primary-500"
                   />
                   <span className="text-sm text-gray-700">{status}</span>
                 </label>
@@ -116,7 +116,7 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
           {/* 4. 혼인상태 (RADIO) */}
           <div className="space-y-4 pb-6 border-b border-dashed border-gray-200">
             <label className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-              <Heart className="w-5 h-5 text-indigo-600" />
+              <Heart className="w-5 h-5 text-primary-600" />
               4. 혼인상태 <span className="text-red-500">*</span>
             </label>
             <div className="flex gap-8">
@@ -128,7 +128,7 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
                     value={status}
                     checked={userData.maritalStatus === status}
                     onChange={(e) => setUserData({...userData, maritalStatus: e.target.value})}
-                    className="w-4 h-4 text-indigo-600 focus:ring-indigo-500"
+                    className="w-4 h-4 text-primary-600 focus:ring-primary-500"
                   />
                   <span className="text-sm text-gray-700">{status}</span>
                 </label>
@@ -139,7 +139,7 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
           {/* 5. 자녀 유무 (TOGGLE) */}
           <div className="space-y-4 pb-6 border-b border-dashed border-gray-200">
             <label className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-              <Baby className="w-5 h-5 text-indigo-600" />
+              <Baby className="w-5 h-5 text-primary-600" />
               5. 자녀 유무 <span className="text-red-500">*</span>
             </label>
             <div className="flex items-center gap-4">
@@ -156,7 +156,7 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
                   })}
                   className="sr-only peer"
                 />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
               </label>
               <span className="text-sm text-gray-600">있음</span>
             </div>
@@ -166,7 +166,7 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
           {userData.hasChildren && (
             <div className="space-y-4 pb-6 border-b border-dashed border-gray-200">
               <label className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-                <Baby className="w-5 h-5 text-indigo-600" />
+                <Baby className="w-5 h-5 text-primary-600" />
                 6. 자녀 수
               </label>
               <div className="flex items-center gap-2">
@@ -201,7 +201,7 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
           {userData.hasChildren && (
             <div className="space-y-4 pb-6 border-b border-dashed border-gray-200">
               <label className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-                <GraduationCap className="w-5 h-5 text-indigo-600" />
+                <GraduationCap className="w-5 h-5 text-primary-600" />
                 7. 자녀 학년 (중복 선택 가능)
               </label>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -211,7 +211,7 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
                       type="checkbox"
                       checked={(userData.childrenGrades || []).includes(grade)}
                       onChange={() => handleChildrenGradeChange(grade)}
-                      className="w-4 h-4 text-indigo-600 focus:ring-indigo-500 rounded"
+                      className="w-4 h-4 text-primary-600 focus:ring-primary-500 rounded"
                     />
                     <span className="text-sm text-gray-700">{grade}</span>
                   </label>
@@ -223,13 +223,13 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
           {/* 8. 월 소득 (DROPDOWN, 선택) */}
           <div className="space-y-4 pb-6 border-b border-dashed border-gray-200">
             <label className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-              <DollarSign className="w-5 h-5 text-indigo-600" />
+              <DollarSign className="w-5 h-5 text-primary-600" />
               8. 월 소득 (선택사항)
             </label>
             <select
               value={userData.monthlyIncome || ''}
               onChange={(e) => setUserData({...userData, monthlyIncome: e.target.value || undefined})}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
             >
               <option value="">선택하지 않음</option>
               <option value="100만원 미만">100만원 미만</option>
@@ -244,13 +244,13 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
           {/* 9. 현재 거주지 (DROPDOWN, 선택) */}
           <div className="space-y-4 pb-6 border-b border-dashed border-gray-200">
             <label className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-              <MapPin className="w-5 h-5 text-indigo-600" />
+              <MapPin className="w-5 h-5 text-primary-600" />
               9. 현재 거주지 (선택사항)
             </label>
             <select
               value={userData.currentResidence || ''}
               onChange={(e) => setUserData({...userData, currentResidence: e.target.value || undefined})}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
             >
               <option value="">선택하지 않음</option>
               <option value="서울특별시">서울특별시</option>
@@ -276,7 +276,7 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
           {/* 10. 기타 정보 (TEXTAREA, 선택) */}
           <div className="space-y-4">
             <label className="flex items-center gap-2 text-lg font-semibold text-gray-800">
-              <FileText className="w-5 h-5 text-indigo-600" />
+              <FileText className="w-5 h-5 text-primary-600" />
               10. 기타 정보 (선택사항)
             </label>
             <textarea
@@ -284,7 +284,7 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
               onChange={(e) => setUserData({...userData, additionalInfo: e.target.value || undefined})}
               placeholder="추가로 알려주고 싶은 정보가 있다면 자유롭게 작성해주세요. (예: 특별한 요구사항, 선호하는 지역 특성 등)"
               rows={4}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-none"
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 resize-none"
             />
           </div>
 
@@ -293,7 +293,7 @@ const InfoInputPage: React.FC<InfoInputPageProps> = ({ userData, setUserData, on
             <button
               onClick={handleSubmit}
               disabled={!isFormValid}
-              className="w-full bg-indigo-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-indigo-700 transition-all disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-3 group"
+              className="w-full bg-primary-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-primary-700 transition-all disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-3 group"
             >
               AI 에이전트와 상담 시작하기
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />

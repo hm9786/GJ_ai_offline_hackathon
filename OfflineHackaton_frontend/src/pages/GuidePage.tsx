@@ -1,7 +1,9 @@
 import React from 'react';
 import { FileText, CheckCircle, ChevronRight } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import type { Procedure } from '@/types';
+// 절차/서류 데이터는 단일 출처(sampleReport)에서 가져와 지역 데이터 일관성을 유지합니다.
+// TODO: 정적 데이터를 백엔드 응답으로 교체
+import { getGuideProcedures, guideDocuments } from '@/data/sampleReport';
 
 interface GuidePageProps {
   selectedRegion: string;
@@ -9,16 +11,8 @@ interface GuidePageProps {
 }
 
 const GuidePage: React.FC<GuidePageProps> = ({ selectedRegion, onBackToHome }) => {
-  const procedures: Procedure[] = [
-    { title: '이주 신청서 제출', desc: '광주시청 홈페이지에서 온라인 신청', status: 'pending' },
-    { title: '서류 준비', desc: '주민등록등본, 재직증명서, 가족관계증명서', status: 'pending' },
-    { title: '주거 지원 신청', desc: '청년 주거 지원금 신청 (월 30만원)', status: 'pending' },
-    { title: '일자리 매칭 등록', desc: '광주 일자리 센터 방문 및 상담', status: 'pending' },
-    { title: '자녀 보육 시설 등록', desc: '어린이집/유치원 대기 신청', status: 'pending' },
-    { title: '최종 승인 대기', desc: '신청 후 2-3주 소요', status: 'pending' }
-  ];
-
-  const documents = ['주민등록등본', '재직증명서', '가족관계증명서', '소득증명원', '통장사본', '신분증 사본'];
+  const procedures = getGuideProcedures(selectedRegion);
+  const documents = guideDocuments;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 p-4 md:p-8">
@@ -43,8 +37,8 @@ const GuidePage: React.FC<GuidePageProps> = ({ selectedRegion, onBackToHome }) =
           <div className="space-y-4">
             {procedures.map((proc, idx) => (
               <div key={idx} className="flex items-start gap-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-all cursor-pointer">
-                <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-1">
-                  <span className="text-indigo-600 font-semibold">{idx + 1}</span>
+                <div className="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0 mt-1">
+                  <span className="text-primary-600 font-semibold">{idx + 1}</span>
                 </div>
                 <div className="flex-1">
                   <h4 className="font-semibold text-gray-900 mb-1">{proc.title}</h4>
@@ -60,8 +54,8 @@ const GuidePage: React.FC<GuidePageProps> = ({ selectedRegion, onBackToHome }) =
           <h3 className="text-2xl font-bold text-gray-900 mb-6">필요 서류 목록</h3>
           <div className="grid md:grid-cols-2 gap-4">
             {documents.map((doc, idx) => (
-              <div key={idx} className="flex items-center gap-3 p-3 bg-indigo-50 rounded-lg">
-                <FileText className="w-5 h-5 text-indigo-600 flex-shrink-0" />
+              <div key={idx} className="flex items-center gap-3 p-3 bg-primary-50 rounded-lg">
+                <FileText className="w-5 h-5 text-primary-600 flex-shrink-0" />
                 <span className="text-gray-900">{doc}</span>
               </div>
             ))}
@@ -71,7 +65,7 @@ const GuidePage: React.FC<GuidePageProps> = ({ selectedRegion, onBackToHome }) =
         <div className="mt-8 text-center">
           <button
             onClick={onBackToHome}
-            className="bg-indigo-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-indigo-700 transition-all shadow-lg"
+            className="bg-primary-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-primary-700 transition-all shadow-lg"
           >
             처음으로 돌아가기
           </button>

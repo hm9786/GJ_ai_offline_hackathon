@@ -17,7 +17,7 @@ export const API_ENDPOINTS = {
 // API 설정
 export const API_CONFIG = {
   baseURL: API_BASE_URL,
-  timeout: 60000, // 60초
+  timeout: 60000, // 60초 (AbortController 로 적용)
   headers: {
     'Content-Type': 'application/json',
   },
@@ -26,16 +26,21 @@ export const API_CONFIG = {
 // 스트리밍 요청 헬퍼 함수
 export async function streamChatRequest(
   messages: Array<{ role: string; content: string }>,
-  userInfo: Record<string, any> = {},
+  userInfo: Record<string, unknown> = {},
   onChunk: (content: string) => void,
   onDone: () => void,
   onError: (error: Error) => void
 ): Promise<void> {
+  // 60초 후 자동 취소 (죽은 config 였던 timeout 값을 실제로 사용)
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), API_CONFIG.timeout);
+
   try {
     const response = await fetch(API_ENDPOINTS.chatStream, {
       method: 'POST',
       headers: API_CONFIG.headers,
       body: JSON.stringify({ messages, user_info: userInfo }),
+      signal: controller.signal,
     });
 
     if (!response.ok) {
@@ -49,89 +54,86 @@ export async function streamChatRequest(
       throw new Error('Response body is null');
     }
 
+    // 청크 경계에서 잘린 라인을 이어붙이기 위한 버퍼
+    let buffer = '';
+    let finished = false;
+
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
 
-      const chunk = decoder.decode(value, { stream: true });
-      const lines = chunk.split('\n');
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      // 마지막 조각은 아직 완성되지 않았을 수 있으므로 버퍼에 남겨둔다
+      buffer = lines.pop() ?? '';
 
-      for (const line of lines) {
-        if (line.startsWith('data: ')) {
-          try {
-            const data = JSON.parse(line.slice(6));
+      for (const rawLine of lines) {
+        const line = rawLine.trimEnd();
+        if (!line.startsWith('data:')) continue;
 
-            if (data.error) {
-              throw new Error(data.error);
-            }
-
-            if (data.content) {
-              onChunk(data.content);
-            }
-
-            if (data.done) {
-              onDone();
-              return;
-            }
-          } catch (e) {
-            if (e instanceof Error) {
-              onError(e);
-              return;
-            }
+        const payload = line.slice(line.indexOf(':') + 1).trim();
+        if (!payload || payload === '[DONE]') {
+          if (payload === '[DONE]') {
+            finished = true;
+            onDone();
+            return;
           }
+          continue;
+        }
+
+        let data: { content?: string; done?: boolean; error?: string };
+        try {
+          data = JSON.parse(payload);
+        } catch {
+          // 개별 라인 파싱 실패는 스트림 전체를 중단시키지 않는다 — 건너뛴다
+          continue;
+        }
+
+        // 실제 에러 페이로드일 때만 onError 호출
+        if (data.error) {
+          onError(new Error(data.error));
+          return;
+        }
+
+        if (data.content) {
+          onChunk(data.content);
+        }
+
+        if (data.done) {
+          finished = true;
+          onDone();
+          return;
         }
       }
     }
-  } catch (error) {
-    if (error instanceof Error) {
-      onError(error);
+
+    // 스트림이 done 신호 없이 정상 종료된 경우에도 완료 처리
+    if (!finished) {
+      onDone();
     }
+  } catch (error) {
+    const err =
+      error instanceof DOMException && error.name === 'AbortError'
+        ? new Error('요청 시간이 초과되었습니다. 다시 시도해주세요.')
+        : error instanceof Error
+          ? error
+          : new Error('알 수 없는 오류가 발생했습니다.');
+    onError(err);
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
-// 일반 챗봇 요청 헬퍼 함수
-export async function chatRequest(
-  messages: Array<{ role: string; content: string }>,
-  userInfo: Record<string, any> = {}
-): Promise<{ response: string; timestamp: string }> {
-  const response = await fetch(API_ENDPOINTS.chat, {
-    method: 'POST',
-    headers: API_CONFIG.headers,
-    body: JSON.stringify({ messages, user_info: userInfo }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
-  }
-
-  return response.json();
-}
-
-// 지역 분석 요청 헬퍼 함수
-export async function analyzeRequest(
-  messages: Array<{ role: string; content: string }>,
-  userInfo: Record<string, any> = {}
-): Promise<any> {
-  const response = await fetch(API_ENDPOINTS.analyze, {
-    method: 'POST',
-    headers: API_CONFIG.headers,
-    body: JSON.stringify({ messages, user_info: userInfo }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
-  }
-
-  return response.json();
-}
-
-// 헬스 체크 함수
+// 헬스 체크 함수 (온라인 상태 표시에 사용)
 export async function healthCheck(): Promise<boolean> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5000);
   try {
-    const response = await fetch(API_ENDPOINTS.health);
+    const response = await fetch(API_ENDPOINTS.health, { signal: controller.signal });
     return response.ok;
   } catch {
     return false;
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
-

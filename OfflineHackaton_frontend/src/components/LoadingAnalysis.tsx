@@ -48,12 +48,12 @@ const LoadingAnalysis: React.FC<LoadingAnalysisProps> = ({ onComplete, duration 
   }, [duration, onComplete]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-blue-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-primary-50 to-blue-50 flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl p-8 text-center">
         {/* 메인 로딩 아이콘 */}
         <div className="relative mb-8">
-          <div className="w-24 h-24 mx-auto bg-indigo-100 rounded-full flex items-center justify-center mb-4">
-            <Brain className="w-12 h-12 text-indigo-600 animate-pulse" />
+          <div className="w-24 h-24 mx-auto bg-primary-100 rounded-full flex items-center justify-center mb-4">
+            <Brain className="w-12 h-12 text-primary-600 animate-pulse" />
           </div>
           <div className="absolute inset-0 w-24 h-24 mx-auto">
             <svg className="w-24 h-24 transform -rotate-90" viewBox="0 0 100 100">
@@ -74,7 +74,7 @@ const LoadingAnalysis: React.FC<LoadingAnalysisProps> = ({ onComplete, duration 
                 strokeWidth="8"
                 fill="none"
                 strokeLinecap="round"
-                className="text-indigo-600 transition-all duration-300 ease-out"
+                className="text-primary-600 transition-all duration-300 ease-out"
                 style={{
                   strokeDasharray: `${2 * Math.PI * 45}`,
                   strokeDashoffset: `${2 * Math.PI * 45 * (1 - progress / 100)}`
@@ -96,11 +96,11 @@ const LoadingAnalysis: React.FC<LoadingAnalysisProps> = ({ onComplete, duration 
         <div className="mb-6">
           <div className="flex justify-between items-center mb-2">
             <span className="text-sm text-gray-600">분석 진행률</span>
-            <span className="text-sm font-semibold text-indigo-600">{Math.round(progress)}%</span>
+            <span className="text-sm font-semibold text-primary-600">{Math.round(progress)}%</span>
           </div>
           <div className="w-full bg-gray-200 rounded-full h-2">
             <div 
-              className="bg-indigo-600 h-2 rounded-full transition-all duration-300 ease-out"
+              className="bg-primary-600 h-2 rounded-full transition-all duration-300 ease-out"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -118,7 +118,7 @@ const LoadingAnalysis: React.FC<LoadingAnalysisProps> = ({ onComplete, duration 
                 key={index}
                 className={`flex items-center gap-3 p-3 rounded-lg transition-all duration-500 ${
                   isActive 
-                    ? 'bg-indigo-50 border border-indigo-200' 
+                    ? 'bg-primary-50 border border-primary-200' 
                     : isCompleted 
                       ? 'bg-green-50 border border-green-200'
                       : 'bg-gray-50 border border-gray-200'
@@ -126,7 +126,7 @@ const LoadingAnalysis: React.FC<LoadingAnalysisProps> = ({ onComplete, duration 
               >
                 <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
                   isActive 
-                    ? 'bg-indigo-600 text-white' 
+                    ? 'bg-primary-600 text-white' 
                     : isCompleted 
                       ? 'bg-green-600 text-white'
                       : 'bg-gray-300 text-gray-600'
@@ -141,7 +141,7 @@ const LoadingAnalysis: React.FC<LoadingAnalysisProps> = ({ onComplete, duration 
                 </div>
                 <span className={`text-sm font-medium ${
                   isActive 
-                    ? 'text-indigo-700' 
+                    ? 'text-primary-700' 
                     : isCompleted 
                       ? 'text-green-700'
                       : 'text-gray-500'
