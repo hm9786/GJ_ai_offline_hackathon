@@ -1,0 +1,14 @@
+{
+  "persona": "중년 부모 (자녀 2명)",
+  "age": 47,
+  "family": {
+    "spouse": true,
+    "children": [
+      { "relation": "딸", "grade": "초5", "age": 11 },
+      { "relation": "아들", "grade": "고1", "age": 16 }
+    ]
+  },
+  "monthly_income_manwon": 220,
+  "income_note": "약 220만원 (기준중위소득 130%)",
+  "median_income_ratio_percent": 130
+}

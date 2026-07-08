@@ -1,4 +1,4 @@
-# agent.py (수정 완료 버전)
+# agent.py
 
 """
 AI 에이전트 - LLM + RAG 통합 챗봇
@@ -6,64 +6,59 @@ AI 에이전트 - LLM + RAG 통합 챗봇
 """
 
 from typing import List, Dict, Optional, AsyncIterator
-import os
-from dotenv import load_dotenv
 import asyncio
+import logging
 
 # LangChain imports
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
-from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
-# ✅ 수정: SimpleRAGSystem import
 from simple_rag_system import SimpleRAGSystem
-from tools import web_search_tavily, tavily_search
+from tools import web_search_tavily
+from config import settings
 
-load_dotenv()
+logger = logging.getLogger(__name__)
 
 
 class ChatAgent:
     """RAG + LLM 통합 챗봇 에이전트"""
-    
+
     def __init__(self):
-        # ✅ 수정: SimpleRAGSystem으로 타입 변경
         self.rag_system: Optional[SimpleRAGSystem] = None
         self.llm: Optional[ChatOpenAI] = None
-        self.conversation_history: List[Dict] = []
-        
+
     async def initialize(self):
         """에이전트 초기화"""
         # OpenAI API 키 확인
-        api_key = os.getenv("OPENAI_API_KEY")
+        api_key = settings.OPENAI_API_KEY
         if not api_key:
             raise ValueError("OPENAI_API_KEY not found in .env file")
-        
+
         # LLM 초기화
         self.llm = ChatOpenAI(
-            model="gpt-4o-mini",
-            temperature=0.7,
+            model=settings.OPENAI_MODEL,
+            temperature=settings.OPENAI_TEMPERATURE,
             api_key=api_key,
             streaming=True
         )
-        print("✅ LLM initialized (gpt-4o-mini)")
-        
-        # ✅ 수정: SimpleRAGSystem으로 초기화
+        logger.info(f"✅ LLM initialized ({settings.OPENAI_MODEL})")
+
+        # SimpleRAGSystem 초기화
         self.rag_system = SimpleRAGSystem()
         await self.rag_system.initialize()
-        print("✅ Simple RAG System initialized")
-    
+        logger.info("✅ Simple RAG System initialized")
+
     async def get_response(self, messages: List[Dict], user_info: Optional[Dict] = None) -> str:
         """
         일반 챗봇 응답 생성 (비스트리밍)
         """
         if not self.llm or not self.rag_system:
             raise ValueError("Agent not initialized. Call initialize() first.")
-        
+
         user_query = messages[-1]["content"] if messages else ""
 
         # Optional: LLM-only mode
-        llm_only_flag = os.getenv("LLM_ONLY", "false").lower() in ("1", "true", "yes")
-        if llm_only_flag:
+        if settings.LLM_ONLY:
             system_prompt = self._build_system_prompt_no_rag(user_info)
             chat_messages = [SystemMessage(content=system_prompt)]
             for msg in messages[:-1]:
@@ -74,21 +69,21 @@ class ChatAgent:
             chat_messages.append(HumanMessage(content=user_query))
             response = await self.llm.ainvoke(chat_messages)
             return response.content
-        
+
         # RAG 검색 (키워드 기반)
         try:
             search_results = await asyncio.wait_for(
-                self.rag_system.search(user_query, k=5), 
-                timeout=10.0
+                self.rag_system.search(user_query, k=settings.RAG_TOP_K),
+                timeout=settings.RAG_TIMEOUT
             )
-            print(f"🔍 RAG 검색 결과: {len(search_results)}개 문서 발견")
+            logger.info(f"🔍 RAG 검색 결과: {len(search_results)}개 문서 발견")
             for i, result in enumerate(search_results[:2]):
-                print(f"  문서 {i+1}: {result.get('content', '')[:100]}...")
+                logger.info(f"  문서 {i+1}: {result.get('content', '')[:100]}...")
         except asyncio.TimeoutError:
-            print("⚠️ RAG search timed out")
+            logger.warning("⚠️ RAG search timed out")
             search_results = []
         except Exception as e:
-            print(f"⚠️ RAG search failed: {e}")
+            logger.warning(f"⚠️ RAG search failed: {e}")
             search_results = []
 
         # 컨텍스트 구성
@@ -97,22 +92,22 @@ class ChatAgent:
         # RAG 결과가 없으면 웹 검색 시도
         if not search_results:
             try:
-                print(f"🔎 Tavily 웹검색 시도: '{user_query}'")
+                logger.info(f"🔎 Tavily 웹검색 시도: '{user_query}'")
                 tavily_snippets = await asyncio.wait_for(
-                    web_search_tavily.ainvoke({"query": user_query, "max_results": 5}), 
-                    timeout=10.0
+                    web_search_tavily.ainvoke({"query": user_query, "max_results": 5}),
+                    timeout=settings.RAG_TIMEOUT
                 )
             except asyncio.TimeoutError:
-                print("⚠️ Web augmentation timed out")
+                logger.warning("⚠️ Web augmentation timed out")
                 tavily_snippets = None
             except Exception as e:
-                print(f"⚠️ Web augmentation failed: {e}")
+                logger.warning(f"⚠️ Web augmentation failed: {e}")
                 tavily_snippets = None
 
             if isinstance(tavily_snippets, list) and tavily_snippets:
                 first = tavily_snippets[0]
                 if isinstance(first, dict) and first.get("title") in ["Missing TAVILY_API_KEY", "Tavily client not installed", "검색 오류"]:
-                    print(f"⚠️ Tavily tool error: {first.get('content')}")
+                    logger.warning(f"⚠️ Tavily tool error: {first.get('content')}")
                     system_prompt = self._build_system_prompt_no_rag(user_info)
                 else:
                     web_context = "\n\n".join([
@@ -125,23 +120,23 @@ class ChatAgent:
                 system_prompt = self._build_system_prompt_no_rag(user_info)
         else:
             system_prompt = self._build_system_prompt(context, user_info)
-        
+
         # 메시지 구성
         chat_messages = [SystemMessage(content=system_prompt)]
-        
+
         for msg in messages[:-1]:
             if msg["role"] == "user":
                 chat_messages.append(HumanMessage(content=msg["content"]))
             elif msg["role"] == "assistant":
                 chat_messages.append(AIMessage(content=msg["content"]))
-        
+
         chat_messages.append(HumanMessage(content=user_query))
-        
+
         # LLM 호출
         response = await self.llm.ainvoke(chat_messages)
-        
+
         return response.content
-    
+
     async def stream_response(self, messages: List[Dict], user_info: Optional[Dict] = None) -> AsyncIterator[str]:
         """스트리밍 챗봇 응답 생성"""
         if not self.llm or not self.rag_system:
@@ -152,15 +147,15 @@ class ChatAgent:
         # RAG 검색
         try:
             search_results = await asyncio.wait_for(
-                self.rag_system.search(user_query, k=5), 
-                timeout=10.0
+                self.rag_system.search(user_query, k=settings.RAG_TOP_K),
+                timeout=settings.RAG_TIMEOUT
             )
-            print(f"🔍 RAG 검색 결과 (스트림): {len(search_results)}개 문서 발견")
+            logger.info(f"🔍 RAG 검색 결과 (스트림): {len(search_results)}개 문서 발견")
         except asyncio.TimeoutError:
-            print("⚠️ RAG search timed out during streaming")
+            logger.warning("⚠️ RAG search timed out during streaming")
             search_results = []
         except Exception as e:
-            print(f"⚠️ RAG search error during streaming: {e}")
+            logger.warning(f"⚠️ RAG search error during streaming: {e}")
             search_results = []
 
         context = self._format_context(search_results)
@@ -168,16 +163,16 @@ class ChatAgent:
         # RAG 결과 없으면 웹 검색
         if not search_results:
             try:
-                print(f"🔎 Tavily 웹검색 시도 (스트림): '{user_query}'")
+                logger.info(f"🔎 Tavily 웹검색 시도 (스트림): '{user_query}'")
                 tavily_snippets = await asyncio.wait_for(
-                    web_search_tavily.ainvoke({"query": user_query, "max_results": 5}), 
-                    timeout=10.0
+                    web_search_tavily.ainvoke({"query": user_query, "max_results": 5}),
+                    timeout=settings.RAG_TIMEOUT
                 )
             except asyncio.TimeoutError:
-                print("⚠️ Web augmentation timed out during streaming")
+                logger.warning("⚠️ Web augmentation timed out during streaming")
                 tavily_snippets = None
             except Exception as e:
-                print(f"⚠️ Web augmentation failed during streaming: {e}")
+                logger.warning(f"⚠️ Web augmentation failed during streaming: {e}")
                 tavily_snippets = None
 
             if isinstance(tavily_snippets, list) and tavily_snippets:
@@ -210,18 +205,18 @@ class ChatAgent:
         async for chunk in self.llm.astream(chat_messages):
             if hasattr(chunk, 'content') and chunk.content:
                 yield chunk.content
-    
+
     async def analyze_region(self, messages: List[Dict], user_info: Optional[Dict] = None) -> Dict:
         """지역 분석 수행 (구조화된 응답)"""
         if not self.llm or not self.rag_system:
             raise ValueError("Agent not initialized")
-        
+
         user_query = messages[-1]["content"] if messages else ""
-        
+
         # RAG 검색
-        search_results = await self.rag_system.search(user_query, k=5)
+        search_results = await self.rag_system.search(user_query, k=settings.RAG_TOP_K)
         context = self._format_context(search_results)
-        
+
         # 분석용 프롬프트
         analysis_prompt = f"""
 당신은 지역 전문 분석가입니다. 다음 정보를 바탕으로 지역을 분석하세요.
@@ -246,40 +241,40 @@ class ChatAgent:
     }}
 }}
 """
-        
+
         messages = [
             SystemMessage(content="You are a regional analysis expert. Always respond in valid JSON format."),
             HumanMessage(content=analysis_prompt)
         ]
-        
+
         response = await self.llm.ainvoke(messages)
-        
+
         # JSON 파싱 시도
         try:
             import json
             analysis = json.loads(response.content)
             return analysis
-        except:
+        except Exception:
             return {
                 "region": "알 수 없음",
                 "score": 0,
                 "analysis": response.content
             }
-    
+
     def _format_context(self, search_results: List[Dict]) -> str:
         """RAG 검색 결과를 컨텍스트 문자열로 포맷팅"""
         if not search_results:
             return "관련 정보를 찾지 못했습니다."
-        
+
         context_parts = []
         for i, result in enumerate(search_results, 1):
             content = result.get("content", "")
             source = result.get("metadata", {}).get("source", "unknown")
-            
+
             context_parts.append(f"[문서 {i}] (출처: {source})\n{content}\n")
-        
+
         return "\n".join(context_parts)
-    
+
     def _build_system_prompt(self, context: str, user_info: Optional[Dict] = None) -> str:
         """시스템 프롬프트 생성"""
         base_prompt = f"""당신은 전라남도 지역 이주 지원 전문 AI 어시스턴트입니다.
@@ -302,7 +297,7 @@ class ChatAgent:
 6. 정보가 부족하면 "보고서에 포함되지 않은 정보입니다" 명시
 7. 친근하고 실용적인 한국어로 답변
 """
-        
+
         # 사용자 정보 추가
         if user_info:
             user_context = f"\n**사용자 정보**:\n"
@@ -312,9 +307,9 @@ class ChatAgent:
                 user_context += f"- 가족 형태: {user_info['family_type']}\n"
             if "budget" in user_info:
                 user_context += f"- 예산: {user_info['budget']}\n"
-            
+
             base_prompt += user_context
-        
+
         return base_prompt
 
     def _build_system_prompt_no_rag(self, user_info: Optional[Dict] = None) -> str:
@@ -331,7 +326,3 @@ class ChatAgent:
 {'' if not user_info else user_info}
 """
         return base_prompt
-    
-    async def clear_history(self):
-        """대화 히스토리 초기화"""
-        self.conversation_history = []

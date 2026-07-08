@@ -1,0 +1,32 @@
+[
+  {
+    "rank": 1,
+    "name": "여수시",
+    "match_score": 36.4,
+    "housing_cost": "7.5억",
+    "jobs": 7.5,
+    "education": 7.5,
+    "culture": 3.6,
+    "benefits": { "living_finance": 10, "medical_welfare": 3, "education_housing": 5 }
+  },
+  {
+    "rank": 2,
+    "name": "순천시",
+    "match_score": 29.7,
+    "housing_cost": "7.5억",
+    "jobs": 6,
+    "education": 7.5,
+    "culture": 2.4,
+    "benefits": { "living_finance": 7, "medical_welfare": 2, "education_housing": 5 }
+  },
+  {
+    "rank": 3,
+    "name": "광양시",
+    "match_score": 27.5,
+    "housing_cost": "9억",
+    "jobs": 5,
+    "education": 6,
+    "culture": 0.8,
+    "benefits": { "living_finance": 6, "medical_welfare": 0, "education_housing": 6 }
+  }
+]

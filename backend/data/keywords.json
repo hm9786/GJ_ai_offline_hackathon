@@ -1,0 +1,15 @@
+{
+  "keywords": [
+    "여수", "순천", "광양", "지원", "정책",
+    "교육", "주거", "의료", "복지", "출산",
+    "학자금", "보금자리", "건강검진", "생활",
+    "금융", "일자리", "47세", "자녀", "2명"
+  ],
+  "keyword_score_multiplier": 2,
+  "bonuses": [
+    { "query_any": ["1위", "추천", "왜"], "target": "content", "contains": "여수", "score": 50 },
+    { "query_any": ["금액", "얼마"], "target": "doc_id", "contains": "예상_지원액", "score": 100 },
+    { "query_any": ["신청", "일정"], "target": "doc_id", "contains": "신청_일정", "score": 100 },
+    { "query_any": ["서류", "준비"], "target": "doc_id", "contains": "필요_서류", "score": 100 }
+  ]
+}

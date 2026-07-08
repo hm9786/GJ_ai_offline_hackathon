@@ -3,7 +3,6 @@
 RAG 데이터를 실시간으로 추가/수정/삭제할 수 있는 기능 제공
 """
 import os
-import shutil
 from typing import List, Dict, Optional
 from pathlib import Path
 import asyncio
@@ -11,7 +10,8 @@ from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 import logging
 
-from rag_system import RAGSystem
+from simple_rag_system import SimpleRAGSystem
+from config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -44,13 +44,13 @@ class DocumentChangeHandler(FileSystemEventHandler):
 class DocumentManager:
     """문서 관리 클래스"""
     
-    def __init__(self, documents_path: str = "./documents"):
-        self.documents_path = documents_path
-        self.rag_system: Optional[RAGSystem] = None
+    def __init__(self, documents_path: Optional[str] = None):
+        self.documents_path = documents_path if documents_path is not None else settings.DOCUMENTS_DIR
+        self.rag_system: Optional[SimpleRAGSystem] = None
         self.observer: Optional[Observer] = None
         self.is_watching = False
-        
-    async def initialize(self, rag_system: RAGSystem):
+
+    async def initialize(self, rag_system: SimpleRAGSystem):
         """문서 관리자 초기화"""
         self.rag_system = rag_system
         
@@ -154,11 +154,7 @@ class DocumentManager:
                 return
             
             logger.info("문서 재로드 시작...")
-            
-            # 기존 벡터 DB 삭제
-            if hasattr(self.rag_system, 'persist_directory') and os.path.exists(self.rag_system.persist_directory):
-                shutil.rmtree(self.rag_system.persist_directory)
-            
+
             # RAG 시스템 재초기화
             await self.rag_system.initialize()
             

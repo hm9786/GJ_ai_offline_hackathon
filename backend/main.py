@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from typing import List, Optional, AsyncIterator
 import asyncio
 import json
+import logging
 from datetime import datetime
 import os
 from contextlib import asynccontextmanager
@@ -17,6 +18,11 @@ load_dotenv()
 
 from agent import ChatAgent
 from document_manager import DocumentManager
+from config import settings
+
+# 로깅 설정
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 # 전역 인스턴스
 chat_agent = None
@@ -30,26 +36,26 @@ async def lifespan(app: FastAPI):
     global chat_agent, document_manager
     
     # Startup
-    print("🚀 Starting up...")
-    
+    logger.info("🚀 Starting up...")
+
     try:
         # 에이전트 초기화
         chat_agent = ChatAgent()
         await chat_agent.initialize()
-        print("✅ Chat Agent initialized successfully")
-        
+        logger.info("✅ Chat Agent initialized successfully")
+
         # 문서 관리자 초기화
         document_manager = DocumentManager()
         await document_manager.initialize(chat_agent.rag_system)
-        print("✅ Document Manager initialized successfully")
+        logger.info("✅ Document Manager initialized successfully")
     except Exception as e:
-        print(f"❌ Initialization failed: {e}")
+        logger.error(f"❌ Initialization failed: {e}")
         raise
-    
+
     yield
-    
+
     # Shutdown
-    print("🔄 Shutting down...")
+    logger.info("🔄 Shutting down...")
     if document_manager:
         document_manager.stop_watching()
 
@@ -64,12 +70,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://localhost:3000",
-        "http://127.0.0.1:5173",
-        "http://127.0.0.1:3000"
-    ],
+    allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -379,7 +380,7 @@ if __name__ == "__main__":
     import uvicorn
     uvicorn.run(
         "main:app",  # ⭐ import string 방식
-        host="0.0.0.0",
-        port=8000,
-        reload=True
+        host=settings.HOST,
+        port=settings.PORT,
+        reload=settings.RELOAD
     )
