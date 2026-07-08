@@ -1,17 +1,22 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import MainPage from '@/pages/MainPage';
 import InfoInputPage from '@/pages/InfoInputPage';
 import ChatbotPage from '@/pages/ChatbotPage';
 import ReportPage from '@/pages/ReportPage';
 import GuidePage from '@/pages/GuidePage';
 import LoadingAnalysis from '@/components/LoadingAnalysis';
-import type { UserData, ChatMessage } from '@/types';
+import type { UserData, ChatMessage, AnalysisResult } from '@/types';
+import { analyzePersonalized } from '@/config/api';
 
 const RegionalAgentService = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [userData, setUserData] = useState<UserData>({});
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
+  // 실제 백엔드 분석 결과 (없으면 ReportPage 가 정적 샘플로 폴백)
+  const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
+  // 진행 중인 분석 요청 — LoadingAnalysis 가 이 Promise 를 기다린다
+  const analysisPromiseRef = useRef<Promise<unknown> | undefined>(undefined);
 
 
   // 핸들러 함수들
@@ -46,6 +51,17 @@ const RegionalAgentService = () => {
           `궁금하신 지원제도나 거주 희망 지역이 있으시면 자유롭게 말씀해주세요.`
       }
     ]);
+
+    // 실제 개인화 분석 요청 시작 — 로딩 화면이 이 Promise 를 기다린다.
+    // 실패 시에도 리포트로 진행하고 ReportPage 가 샘플 데이터로 폴백한다.
+    analysisPromiseRef.current = analyzePersonalized(userData)
+      .then((result) => {
+        setAnalysis(result);
+      })
+      .catch((error) => {
+        console.error('개인화 분석 요청 실패 — 샘플 데이터로 폴백합니다:', error);
+        setAnalysis(null);
+      });
 
     // 7: 로딩 화면 먼저 보여주기
     setCurrentPage(7);
@@ -103,15 +119,17 @@ const RegionalAgentService = () => {
         </div>
       )}
       {currentPage === 4 && (
-        <ReportPage 
+        <ReportPage
           onSelectRegion={handleSelectRegion}
           onBackToChat={handleBackToChat}
+          analysis={analysis ?? undefined}
         />
       )}
       {currentPage === 7 && (
-        <LoadingAnalysis 
+        <LoadingAnalysis
           onComplete={handleLoadingComplete}
-          duration={8000}
+          waitFor={analysisPromiseRef.current}
+          minDuration={1200}
         />
       )}
       {currentPage === 6 && (
@@ -122,6 +140,7 @@ const RegionalAgentService = () => {
             <ReportPage
               onSelectRegion={handleSelectRegion}
               onBackToChat={() => {}}
+              analysis={analysis ?? undefined}
             />
           </div>
           {/* 챗봇 컬럼 — 독립 스크롤 */}

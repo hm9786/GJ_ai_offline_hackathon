@@ -2,6 +2,7 @@
  * API 설정
  * 백엔드 서버 주소 및 엔드포인트 설정
  */
+import type { UserData, AnalysisResult } from '@/types';
 
 // 환경별 백엔드 URL
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
@@ -18,10 +19,66 @@ export const API_ENDPOINTS = {
 export const API_CONFIG = {
   baseURL: API_BASE_URL,
   timeout: 60000, // 60초 (AbortController 로 적용)
+  analyzeTimeout: 30000, // 분석 요청 전용 타임아웃 (30초)
   headers: {
     'Content-Type': 'application/json',
   },
 } as const;
+
+/**
+ * UserData → 백엔드 user_info(snake_case) 로 변환. 정의된 값만 포함.
+ * 채팅 스트림과 개인화 분석 요청이 동일한 형태를 보내도록 단일 출처로 유지한다.
+ */
+export function toUserInfo(userData: UserData = {}): Record<string, unknown> {
+  const info: Record<string, unknown> = {};
+  if (userData.age !== undefined) info.age = userData.age;
+  if (userData.gender) info.gender = userData.gender;
+  if (userData.employmentStatus) info.employment_status = userData.employmentStatus;
+  if (userData.maritalStatus) info.marital_status = userData.maritalStatus;
+  if (userData.hasChildren !== undefined) info.has_children = userData.hasChildren;
+  if (userData.childrenCount !== undefined) info.children_count = userData.childrenCount;
+  if (userData.childrenGrades?.length) info.children_grades = userData.childrenGrades;
+  if (userData.monthlyIncome) info.monthly_income = userData.monthlyIncome;
+  if (userData.currentResidence) info.current_residence = userData.currentResidence;
+  if (userData.additionalInfo) info.additional_info = userData.additionalInfo;
+  return info;
+}
+
+/**
+ * 개인화 분석 요청. POST {API}/api/analyze 로 { user_info, messages } 를 보내고
+ * 응답의 `analysis` 객체를 반환한다. 30초 후 자동 취소.
+ * non-2xx / 네트워크 / 타임아웃 / 응답 형식 오류는 모두 throw 한다.
+ */
+export async function analyzePersonalized(userData: UserData): Promise<AnalysisResult> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), API_CONFIG.analyzeTimeout);
+
+  try {
+    const response = await fetch(API_ENDPOINTS.analyze, {
+      method: 'POST',
+      headers: API_CONFIG.headers,
+      body: JSON.stringify({ user_info: toUserInfo(userData), messages: [] }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const json = (await response.json()) as { analysis?: AnalysisResult };
+    if (!json.analysis || !Array.isArray(json.analysis.regions)) {
+      throw new Error('분석 응답 형식이 올바르지 않습니다.');
+    }
+    return json.analysis;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw new Error('분석 요청 시간이 초과되었습니다. 다시 시도해주세요.');
+    }
+    throw error instanceof Error ? error : new Error('알 수 없는 오류가 발생했습니다.');
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
 
 // 스트리밍 요청 헬퍼 함수
 export async function streamChatRequest(

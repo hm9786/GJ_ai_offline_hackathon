@@ -99,8 +99,8 @@ const VerticalRegionCard: React.FC<VerticalRegionCardProps> = ({
       {/* 통계 정보 - 2x2 그리드 */}
       <div className={`${classes.stats} mb-4`}>
         <div className={`text-center ${classes.statBox} bg-primary-50 rounded-lg`}>
-          <p className={`${classes.statLabel} text-gray-600 mb-1`}>주거비</p>
-          <p className={`${classes.statValue} font-bold text-primary-600`}>{region.housing}억</p>
+          <p className={`${classes.statLabel} text-gray-600 mb-1`}>주거</p>
+          <p className={`${classes.statValue} font-bold text-primary-600`}>{region.housing}점</p>
         </div>
         <div className={`text-center ${classes.statBox} bg-primary-50 rounded-lg`}>
           <p className={`${classes.statLabel} text-gray-600 mb-1`}>일자리</p>

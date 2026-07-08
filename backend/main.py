@@ -86,7 +86,7 @@ class Message(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    messages: List[Message]
+    messages: List[Message] = []
     user_info: Optional[dict] = None
 
 
@@ -177,18 +177,24 @@ async def chat_stream(request: ChatRequest):
 
 @app.post("/api/analyze")
 async def analyze_region(request: ChatRequest):
-    """지역 분석 수행"""
+    """개인화 지역 추천 리포트 생성.
+
+    user_info(설문 입력) + 지역 데이터로 결정론적 점수를 계산하고,
+    OPENAI_API_KEY 가 있으면 LLM 으로 사유를 보강한다. 키가 없어도
+    폴백 리포트를 반환하므로 500 을 내지 않는다.
+    """
     try:
         if not chat_agent:
             raise HTTPException(status_code=500, detail="Agent not initialized")
-        
-        messages = [{"role": msg.role, "content": msg.content} for msg in request.messages]
-        analysis_result = await chat_agent.analyze_region(messages, request.user_info)
-        
+
+        analysis_result = await chat_agent.analyze_personalized(request.user_info)
+
         return {
             "analysis": analysis_result,
             "timestamp": datetime.now().isoformat()
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

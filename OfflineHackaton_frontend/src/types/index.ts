@@ -40,3 +40,29 @@ export interface Procedure {
   status: string;
 }
 
+/**
+ * 백엔드 POST /api/analyze 응답의 `analysis` 객체 계약.
+ * metrics/score 는 0-100 정수, regions 는 rank 1..3 · score 내림차순 TOP3.
+ */
+export interface AnalysisMetrics {
+  housing: number;
+  jobs: number;
+  education: number;
+  culture: number;
+}
+
+export interface AnalysisRegion {
+  name: string;
+  rank: number;
+  score: number;
+  reasons: string[];
+  metrics: AnalysisMetrics;
+}
+
+export interface AnalysisResult {
+  persona_summary: string;
+  top_pick: string;
+  generated_at: string;
+  regions: AnalysisRegion[];
+}
+

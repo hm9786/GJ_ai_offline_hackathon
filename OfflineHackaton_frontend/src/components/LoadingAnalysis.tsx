@@ -1,51 +1,78 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Brain, Search, BarChart3, MapPin, CheckCircle, Loader2 } from 'lucide-react';
 
 interface LoadingAnalysisProps {
   onComplete: () => void;
-  duration?: number; // 로딩 시간 (밀리초)
+  /** 실제 분석 fetch. resolve/reject 되면(그리고 minDuration 경과 후) 완료 처리한다. */
+  waitFor?: Promise<unknown>;
+  /** 화면이 깜빡이지 않도록 보장하는 최소 노출 시간(밀리초). */
+  minDuration?: number;
 }
 
-const LoadingAnalysis: React.FC<LoadingAnalysisProps> = ({ onComplete, duration = 8000 }) => {
+const steps = [
+  { icon: Search, text: '사용자 정보 분석 중...' },
+  { icon: Brain, text: 'AI 모델 데이터 처리 중...' },
+  { icon: BarChart3, text: '지역별 매칭 점수 계산 중...' },
+  { icon: MapPin, text: '최적 지역 추천 생성 중...' },
+  { icon: CheckCircle, text: '맞춤 보고서 완성!' },
+];
+
+const LoadingAnalysis: React.FC<LoadingAnalysisProps> = ({ onComplete, waitFor, minDuration = 1200 }) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [done, setDone] = useState(false);
 
-  const steps = [
-    { icon: Search, text: '사용자 정보 분석 중...', delay: 0 },
-    { icon: Brain, text: 'AI 모델 데이터 처리 중...', delay: 2000 },
-    { icon: BarChart3, text: '지역별 매칭 점수 계산 중...', delay: 4000 },
-    { icon: MapPin, text: '최적 지역 추천 생성 중...', delay: 6000 },
-    { icon: CheckCircle, text: '맞춤 보고서 완성!', delay: 7500 }
-  ];
-
+  // 최신 onComplete 를 참조로 고정 — 부모의 인라인 핸들러가 매 렌더마다
+  // 새로 생성되더라도 대기 로직이 재시작되지 않도록 한다.
+  const onCompleteRef = useRef(onComplete);
   useEffect(() => {
-    // 진행률 업데이트
-    const progressInterval = setInterval(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  // 단계 표시는 완료 전까지 순차적으로 진행(마지막 단계는 완료 시 도달)
+  useEffect(() => {
+    if (done) {
+      setCurrentStep(steps.length - 1);
+      return;
+    }
+    const id = setInterval(() => {
+      setCurrentStep(prev => (prev < steps.length - 2 ? prev + 1 : prev));
+    }, 1200);
+    return () => clearInterval(id);
+  }, [done]);
+
+  // 진행률: 완료 전에는 90% 까지 서서히 차오르고, 완료되면 100% 로 점프
+  useEffect(() => {
+    const id = setInterval(() => {
       setProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(progressInterval);
-          return 100;
-        }
-        return prev + (100 / (duration / 100));
+        if (done) return 100;
+        if (prev >= 90) return 90;
+        return prev + Math.max(0.8, (90 - prev) * 0.06);
       });
     }, 100);
+    return () => clearInterval(id);
+  }, [done]);
 
-    // 단계별 업데이트
-    const stepTimeouts = steps.map((step, index) => 
-      setTimeout(() => setCurrentStep(index), step.delay)
-    );
+  // 최소 노출 시간과 실제 fetch 를 모두 기다린 뒤 완료 처리
+  useEffect(() => {
+    let cancelled = false;
+    const minTimer = new Promise<void>(resolve => setTimeout(resolve, minDuration));
+    // 성공/실패 여부와 무관하게 대기만 한다(실패 시 fallback 으로 진행).
+    const fetchSettled = waitFor ? waitFor.then(() => undefined, () => undefined) : Promise.resolve();
 
-    // 완료 처리
-    const completeTimeout = setTimeout(() => {
-      onComplete();
-    }, duration);
+    Promise.all([minTimer, fetchSettled]).then(() => {
+      if (cancelled) return;
+      setDone(true);
+      // 100% 상태를 잠깐 보여준 뒤 다음 화면으로 전환
+      setTimeout(() => {
+        if (!cancelled) onCompleteRef.current();
+      }, 450);
+    });
 
     return () => {
-      clearInterval(progressInterval);
-      stepTimeouts.forEach(timeout => clearTimeout(timeout));
-      clearTimeout(completeTimeout);
+      cancelled = true;
     };
-  }, [duration, onComplete]);
+  }, [waitFor, minDuration]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary-50 to-blue-50 flex items-center justify-center p-4">

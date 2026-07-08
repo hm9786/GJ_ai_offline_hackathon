@@ -1,20 +1,68 @@
 import React from 'react';
-import { BarChart3, RefreshCw, MapPin, Users, Calendar, Award, Target, Home, Lightbulb, ClipboardList, AlertCircle } from 'lucide-react';
+import { BarChart3, RefreshCw, MapPin, Users, Calendar, Award, Target, Home, Lightbulb, ClipboardList, AlertCircle, Sparkles } from 'lucide-react';
 import VerticalRegionCard from '@/components/VerticalRegionCard';
+import RegionComparisonChart from '@/components/charts/RegionComparisonChart';
 // 지역/메타/사유 데이터는 단일 출처(sampleReport)에서 가져옵니다.
-// TODO: 정적 데이터를 백엔드 GET /api/analyze 응답으로 교체
+// 실제 분석(analysis)이 있으면 그 값을 우선 사용하고, 없으면 정적 샘플로 폴백합니다.
+// TODO: D-Day/체크리스트/연락처 등 하단 정적 섹션은 추후 백엔드 응답으로 교체
 import { sampleRegions, reportMeta, aiReason } from '@/data/sampleReport';
-// 차트는 실제 데이터 연동 전까지 플레이스홀더로 대체합니다
+import type { AnalysisResult, AnalysisRegion, Region } from '@/types';
 
 interface ReportPageProps {
   onSelectRegion: (regionName: string) => void;
   onBackToChat: () => void;
+  /** 백엔드 실시간 분석 결과. 없으면 정적 샘플로 폴백. */
+  analysis?: AnalysisResult;
 }
 
-const ReportPage: React.FC<ReportPageProps> = ({ onSelectRegion, onBackToChat }) => {
-  const regions = sampleRegions;
+// 실시간 분석 지역 → 카드용 Region (metrics 는 0-100 점수)
+function analysisToDisplayRegion(r: AnalysisRegion): Region {
+  return {
+    name: r.name,
+    rank: r.rank,
+    score: r.score,
+    benefits: Array.isArray(r.reasons) ? r.reasons : [],
+    housing: r.metrics?.housing ?? 0,
+    job: r.metrics?.jobs ?? 0,
+    education: r.metrics?.education ?? 0,
+    culture: r.metrics?.culture ?? 0,
+  };
+}
+
+// 정적 샘플 Region → 차트용 AnalysisRegion (샘플은 ~0-10 스케일이라 ×10 로 근사)
+function sampleToAnalysisRegion(r: Region): AnalysisRegion {
+  const scale = (v: number) => Math.min(100, Math.round(v * 10));
+  return {
+    name: r.name,
+    rank: r.rank,
+    score: Math.round(r.score),
+    reasons: r.benefits,
+    metrics: {
+      housing: scale(r.housing),
+      jobs: scale(r.job),
+      education: scale(r.education),
+      culture: scale(r.culture),
+    },
+  };
+}
+
+const ReportPage: React.FC<ReportPageProps> = ({ onSelectRegion, onBackToChat, analysis }) => {
+  // 실시간 데이터 유효성 검사 — 형식이 어긋나면 샘플로 폴백해 절대 크래시하지 않는다.
+  const isLive = !!(analysis && Array.isArray(analysis.regions) && analysis.regions.length > 0);
+
+  // 카드/차트 모두 동일한 0-100 점수 스케일(AnalysisRegion)에서 파생 — 단위 불일치 방지
+  const chartRegions: AnalysisRegion[] = isLive
+    ? analysis!.regions
+    : sampleRegions.map(sampleToAnalysisRegion);
+  const regions: Region[] = chartRegions.map(analysisToDisplayRegion);
+
   const meta = { ...reportMeta, date: new Date().toLocaleDateString('ko-KR') };
-  const reason = aiReason;
+  const personaText = isLive && analysis!.persona_summary ? analysis!.persona_summary : reportMeta.persona;
+  const topPick = isLive && analysis!.top_pick ? analysis!.top_pick : sampleRegions[0].name;
+  const rankingLine = regions.map((r) => `${r.rank}위. ${r.name}`).join(' | ');
+  const reason = isLive && analysis!.regions[0]?.reasons?.length
+    ? analysis!.regions[0].reasons.join(' ')
+    : aiReason;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-primary-50 p-4 md:p-8">
@@ -27,20 +75,39 @@ const ReportPage: React.FC<ReportPageProps> = ({ onSelectRegion, onBackToChat })
                 <BarChart3 className="w-8 h-8 text-primary-600" />
               </div>
               <div>
-                <h1 className="text-2xl md:text-3xl font-bold text-gray-900">{meta.title}</h1>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-2xl md:text-3xl font-bold text-gray-900">{meta.title}</h1>
+                  {/* 데이터 출처 배지: 실시간 분석 vs 예시 데이터 */}
+                  {isLive ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-50 text-green-700 border border-green-200">
+                      <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                      실시간 분석
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                      예시 데이터
+                    </span>
+                  )}
+                </div>
                 <p className="text-gray-600">AI 기반 지역 선택 지원 리포트</p>
               </div>
             </div>
             <div className="text-right">
-              <div className="flex items-center gap-2 text-gray-500 mb-1">
+              <div className="flex items-center gap-2 text-gray-500 mb-1 justify-end">
                 <Calendar className="w-4 h-4" />
                 <span className="text-sm">{meta.date}</span>
               </div>
-              <div className="flex items-center gap-2 text-gray-500">
+              <div className="flex items-center gap-2 text-gray-500 justify-end">
                 <Users className="w-4 h-4" />
-                <span className="text-sm">{meta.persona}</span>
+                <span className="text-sm">최종 추천: {topPick}</span>
               </div>
             </div>
+          </div>
+
+          {/* 페르소나 요약 (실시간이면 persona_summary, 아니면 정적 페르소나) */}
+          <div className="mb-6 flex items-start gap-2 rounded-lg bg-primary-50 border border-primary-100 p-4">
+            <Sparkles className="w-5 h-5 text-primary-600 flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-primary-900 leading-relaxed">{personaText}</p>
           </div>
 
           {/* 기본 정보 */}
@@ -66,7 +133,7 @@ const ReportPage: React.FC<ReportPageProps> = ({ onSelectRegion, onBackToChat })
             <MapPin className="w-8 h-8 text-primary-600" />
           </div>
           <h2 className="text-2xl font-bold text-gray-900 mb-1">추천 지역 TOP 3</h2>
-          <p className="text-gray-600">1위. 여수시 | 2위. 순천시 | 3위. 광양시</p>
+          <p className="text-gray-600">{rankingLine}</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
           {regions.map((region) => (
@@ -78,6 +145,15 @@ const ReportPage: React.FC<ReportPageProps> = ({ onSelectRegion, onBackToChat })
               size="large"
             />
           ))}
+        </div>
+
+        {/* 지역 비교 시각화 (실시간 분석 데이터 우선, 없으면 샘플) */}
+        <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
+          <div className="flex items-center gap-2 mb-4">
+            <BarChart3 className="w-5 h-5 text-primary-600" />
+            <h3 className="text-xl font-bold text-gray-900">지역 비교 분석</h3>
+          </div>
+          <RegionComparisonChart regions={chartRegions} />
         </div>
 
         {/* AI 선정 이유 */}
@@ -158,15 +234,6 @@ const ReportPage: React.FC<ReportPageProps> = ({ onSelectRegion, onBackToChat })
                 </tr>
               </tbody>
             </table>
-          </div>
-          {/* 차트 플레이스홀더 & 레전드 */}
-          <div className="mt-6 p-4 rounded-lg bg-primary-50 border border-dashed border-primary-200">
-            <p className="text-sm text-primary-700 mb-2">[데이터 시각화 예정] 육각형 레이더 차트</p>
-            <div className="flex items-center gap-4 text-sm">
-              <span className="inline-flex items-center gap-2"><span className="inline-block w-3 h-3 rounded-full bg-red-500"></span> 전남 전역</span>
-              <span className="inline-flex items-center gap-2"><span className="inline-block w-3 h-3 rounded-full bg-blue-500"></span> 여수시</span>
-              <span className="inline-flex items-center gap-2"><span className="inline-block w-3 h-3 rounded-full bg-green-500"></span> 전라남도</span>
-            </div>
           </div>
         </div>
 

@@ -3,29 +3,13 @@ import { Sparkles, X, Loader2, MessageCircle, AlertCircle } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { ChatMessage, UserData } from '@/types';
-import { streamChatRequest, healthCheck } from '@/config/api';
+import { streamChatRequest, healthCheck, toUserInfo } from '@/config/api';
 
 interface ChatbotPageProps {
   chatMessages: ChatMessage[];
   setChatMessages: (messages: ChatMessage[]) => void;
   onAnalysisComplete: () => void;
   userData?: UserData;
-}
-
-// UserData → 백엔드 user_info(snake_case) 로 변환. 정의된 값만 포함.
-function toUserInfo(userData: UserData = {}): Record<string, unknown> {
-  const info: Record<string, unknown> = {};
-  if (userData.age !== undefined) info.age = userData.age;
-  if (userData.gender) info.gender = userData.gender;
-  if (userData.employmentStatus) info.employment_status = userData.employmentStatus;
-  if (userData.maritalStatus) info.marital_status = userData.maritalStatus;
-  if (userData.hasChildren !== undefined) info.has_children = userData.hasChildren;
-  if (userData.childrenCount !== undefined) info.children_count = userData.childrenCount;
-  if (userData.childrenGrades?.length) info.children_grades = userData.childrenGrades;
-  if (userData.monthlyIncome) info.monthly_income = userData.monthlyIncome;
-  if (userData.currentResidence) info.current_residence = userData.currentResidence;
-  if (userData.additionalInfo) info.additional_info = userData.additionalInfo;
-  return info;
 }
 
 const ChatbotPage: React.FC<ChatbotPageProps> = ({
